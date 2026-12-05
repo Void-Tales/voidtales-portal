@@ -37,6 +37,11 @@
 	--vt-shadow-1: 0 1px 2px rgb(23 19 31 / 6%), 0 2px 6px rgb(23 19 31 / 6%);
 	--vt-shadow-2: 0 4px 12px rgb(23 19 31 / 10%), 0 16px 40px rgb(23 19 31 / 12%);
 
+	/* Scrollbar thumb: the accent sunk into the page, at least 3:1 against it in
+	   both themes, so it stays easy to find. Declared once: it resolves on
+	   <html>, so dark mode and Halloween re-tint it on their own. */
+	--vt-scroll-thumb: color-mix(in oklab, var(--vt-accent) 66%, var(--vt-bg));
+
 	--header-h: 4.5rem;
 	--vt-container: 72rem;
 
@@ -101,7 +106,8 @@ html.dark {
 				background-color 700ms var(--ease-brand),
 				color 700ms var(--ease-brand),
 				border-color 700ms var(--ease-brand),
-				box-shadow 700ms var(--ease-brand);
+				box-shadow 700ms var(--ease-brand),
+				scrollbar-color 700ms var(--ease-brand);
 		}
 	}
 }
@@ -112,9 +118,14 @@ html {
 	scroll-behavior: smooth;
 	scroll-padding-top: var(--header-h);
 	scrollbar-gutter: stable;
+	/* On the root element this styles the page scrollbar (the viewport's). */
+	scrollbar-color: var(--vt-scroll-thumb) var(--vt-bg);
 }
 
 body {
+	/* Every scroll box inside inherits the thumb on a see-through track, so one
+	   on a raised card gets no page-coloured stripe. */
+	scrollbar-color: var(--vt-scroll-thumb) transparent;
 	background: var(--vt-bg);
 	color: var(--vt-text);
 	font-family: var(--font-body);
@@ -970,7 +981,6 @@ body:has(.prose, .entry-list, .item-grid)::before {
 		scroll-snap-type: x mandatory;
 		scroll-padding-inline: var(--strip-inset);
 		scrollbar-width: thin;
-		scrollbar-color: var(--vt-line) transparent;
 	}
 
 	.pan-track {
@@ -2240,6 +2250,7 @@ body:has(.prose, .entry-list, .item-grid)::before {
 
 	.prose pre {
 		overflow-x: auto;
+		scrollbar-width: thin;
 		padding: 1rem;
 		border-radius: var(--radius-md);
 		background: var(--vt-raised);
