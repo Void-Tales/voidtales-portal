@@ -5,6 +5,12 @@ name: Check
 # to fail here first. Needs no secrets: Dependabot PRs get none.
 on:
   pull_request:
+  # Fills the media cache below. A pull request may only read caches saved on
+  # main, and GitHub drops a cache nobody touched for 7 days, so main saves a
+  # fresh one twice a week. Doubles as a check that main still builds.
+  schedule:
+    - cron: '15 5 * * 1,4'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,5 +35,25 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q woff2
       - run: corepack enable # pnpm version from packageManager
       - run: pnpm install --frozen-lockfile
-      # prebuild pulls the media (about 600 MB) like the image build does.
+      # media.mjs skips an original it already has and a WebP whose entry in
+      # media-sizes.json is current: with this cache it only fetches what is new
+      # on the media host instead of all ~600 MB (5 of the 7 minutes cold).
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            .media-cache
+            public/images/news
+            public/images/devlog
+            src/generated/media-sizes.json
+          key: media-${{ github.run_id }}
+          restore-keys: media-
       - run: pnpm run build
+      - if: github.event_name != 'pull_request'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            .media-cache
+            public/images/news
+            public/images/devlog
+            src/generated/media-sizes.json
+          key: media-${{ github.run_id }}
