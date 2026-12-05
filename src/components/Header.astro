@@ -148,8 +148,25 @@ const path = Astro.url.pathname;
 	});
 	matchMedia('(width >= 64rem)').addEventListener('change', () => setMenu(false));
 
+	// Kept here, not read back from <html>: in a view transition the class changes
+	// a frame later, and a second toggle before that would repeat the first.
+	let dark = document.documentElement.classList.contains('dark');
 	document.getElementById('theme-toggle')?.addEventListener('click', () => {
-		const value = document.documentElement.classList.toggle('dark') ? 'dark' : 'light';
+		dark = !dark;
+		const value = dark ? 'dark' : 'light';
+		const flip = () => document.documentElement.classList.toggle('dark', value === 'dark');
+		// One cross-fade of two snapshots on the compositor (global.css,
+		// ::view-transition). A colour transition on every element ran ~650 of them
+		// at once and dropped every other frame, and gradients, pictures and anything
+		// with its own transition snapped instead of fading. Without the API: instant.
+		// A toggle during the fade skips the running one; its `ready` then rejects,
+		// which is expected and would otherwise land in the console as an error.
+		if (
+			'startViewTransition' in document &&
+			!matchMedia('(prefers-reduced-motion: reduce)').matches
+		)
+			document.startViewTransition(flip).ready.catch(() => {});
+		else flip();
 		// The cookie carries the choice over to the gallery; localStorage covers local
 		// dev, where the browser drops a cookie for another domain.
 		document.cookie = `theme=${value}; Domain=.voidtales.win; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;

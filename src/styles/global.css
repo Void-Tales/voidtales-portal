@@ -37,6 +37,11 @@
 	--vt-shadow-1: 0 1px 2px rgb(23 19 31 / 6%), 0 2px 6px rgb(23 19 31 / 6%);
 	--vt-shadow-2: 0 4px 12px rgb(23 19 31 / 10%), 0 16px 40px rgb(23 19 31 / 12%);
 
+	/* Scrollbar thumb: the accent sunk into the page, at least 3:1 against it in
+	   both themes, so it stays easy to find. Declared once: it resolves on
+	   <html>, so dark mode and Halloween re-tint it on their own. */
+	--vt-scroll-thumb: color-mix(in oklab, var(--vt-accent) 66%, var(--vt-bg));
+
 	--header-h: 4.5rem;
 	--vt-container: 72rem;
 
@@ -86,23 +91,21 @@ html.dark {
 	--ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Smooth dark/light switch: only colour props, so it doesn't fight layout or
-   the entrance/scroll motion. No transition on first paint because the theme
-   class is already set before that (BaseLayout inline script).
-   In `base`, not unlayered: unlayered it beat every `transition` in
-   `components`, so the nav underline, button lifts and card hovers snapped
-   instead of moving. Anything with its own transition now keeps it. */
-@layer base {
-	@media (prefers-reduced-motion: no-preference) {
-		*,
-		*::before,
-		*::after {
-			transition:
-				background-color 700ms var(--ease-brand),
-				color 700ms var(--ease-brand),
-				border-color 700ms var(--ease-brand),
-				box-shadow 700ms var(--ease-brand);
-		}
+/* Dark/light switch: Header.astro flips the class inside a view transition and
+   the browser cross-fades a snapshot of the old page into the live new one, so
+   everything fades as one, gradients and the hero picture included. The page
+   takes no clicks while it runs, hence 500 ms: on this curve the change is all
+   but done after a third of that. The page scrollbar fades on its own.
+   Hover colours need a transition of their own now (0.2 s, as .icon-btn). */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 500ms;
+	animation-timing-function: var(--ease-brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		transition: scrollbar-color 500ms var(--ease-brand);
 	}
 }
 
@@ -112,9 +115,14 @@ html {
 	scroll-behavior: smooth;
 	scroll-padding-top: var(--header-h);
 	scrollbar-gutter: stable;
+	/* On the root element this styles the page scrollbar (the viewport's). */
+	scrollbar-color: var(--vt-scroll-thumb) var(--vt-bg);
 }
 
 body {
+	/* Every scroll box inside inherits the thumb on a see-through track, so one
+	   on a raised card gets no page-coloured stripe. */
+	scrollbar-color: var(--vt-scroll-thumb) transparent;
 	background: var(--vt-bg);
 	color: var(--vt-text);
 	font-family: var(--font-body);
@@ -676,6 +684,9 @@ body:has(.prose, .entry-list, .item-grid)::before {
 		text-decoration: underline;
 		text-decoration-color: var(--vt-line);
 		text-underline-offset: 4px;
+		transition:
+			color 0.2s var(--ease-brand),
+			text-decoration-color 0.2s var(--ease-brand);
 	}
 
 	@media (hover: hover) {
@@ -970,7 +981,6 @@ body:has(.prose, .entry-list, .item-grid)::before {
 		scroll-snap-type: x mandatory;
 		scroll-padding-inline: var(--strip-inset);
 		scrollbar-width: thin;
-		scrollbar-color: var(--vt-line) transparent;
 	}
 
 	.pan-track {
@@ -1291,6 +1301,11 @@ body:has(.prose, .entry-list, .item-grid)::before {
 	.latest-side li a {
 		display: grid;
 		gap: 0.2rem;
+	}
+
+	.latest-side li a span,
+	.latest-news h3 {
+		transition: color 0.2s var(--ease-brand);
 	}
 
 	@media (hover: hover) {
@@ -2040,6 +2055,9 @@ body:has(.prose, .entry-list, .item-grid)::before {
 		color: var(--vt-muted);
 		font-size: 0.85rem;
 		text-decoration: none;
+		transition:
+			border-color 0.2s var(--ease-brand),
+			color 0.2s var(--ease-brand);
 	}
 
 	@media (hover: hover) {
@@ -2087,6 +2105,9 @@ body:has(.prose, .entry-list, .item-grid)::before {
 		color: var(--vt-muted);
 		font-size: 0.875rem;
 		text-decoration: none;
+		transition:
+			border-color 0.2s var(--ease-brand),
+			color 0.2s var(--ease-brand);
 	}
 
 	@media (hover: hover) {
@@ -2183,6 +2204,7 @@ body:has(.prose, .entry-list, .item-grid)::before {
 		margin-bottom: 2rem;
 		color: var(--vt-muted);
 		text-decoration: none;
+		transition: color 0.2s var(--ease-brand);
 	}
 
 	@media (hover: hover) {
@@ -2240,6 +2262,7 @@ body:has(.prose, .entry-list, .item-grid)::before {
 
 	.prose pre {
 		overflow-x: auto;
+		scrollbar-width: thin;
 		padding: 1rem;
 		border-radius: var(--radius-md);
 		background: var(--vt-raised);
@@ -2264,6 +2287,7 @@ body:has(.prose, .entry-list, .item-grid)::before {
 	.devlog-day h3 a {
 		color: inherit;
 		text-decoration: none;
+		transition: color 0.2s var(--ease-brand);
 	}
 
 	@media (hover: hover) {
@@ -2295,6 +2319,7 @@ body:has(.prose, .entry-list, .item-grid)::before {
 		list-style: none;
 		color: var(--vt-muted);
 		font-style: italic;
+		transition: color 0.2s var(--ease-brand);
 	}
 
 	.reboot-veil summary::-webkit-details-marker {
@@ -2335,6 +2360,7 @@ body:has(.prose, .entry-list, .item-grid)::before {
 	.reboot-whisper a {
 		color: inherit;
 		text-decoration: none;
+		transition: color 0.2s var(--ease-brand);
 	}
 
 	@media (hover: hover) {
@@ -2405,6 +2431,10 @@ body:has(.prose, .entry-list, .item-grid)::before {
 		color: var(--vt-muted);
 		font-size: 0.85rem;
 		cursor: pointer;
+		transition:
+			border-color 0.2s var(--ease-brand),
+			background-color 0.2s var(--ease-brand),
+			color 0.2s var(--ease-brand);
 	}
 
 	@media (hover: hover) {
