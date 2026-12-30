@@ -80,6 +80,8 @@ jobs:
         # originals and re-encodes them to WebP. It must only rerun when a file
         # on the media host was actually added or removed, so the layer is keyed
         # on a digest of both directory listings rather than on the commit.
+        # Images only, same list as IMAGE in scripts/media.mjs: the script never
+        # touches videos, and most devlog posts bring nothing but a video.
         id: media
         run: |
           # Cache-Buster: nginx-Autoindex ignoriert die Query, Cloudflare sieht
@@ -88,7 +90,7 @@ jobs:
           cb=$(date +%s)
           key=$( { curl -fsS --max-time 30 "https://media.voidtales.win/news/?cb=$cb" \
                    && curl -fsS --max-time 30 "https://media.voidtales.win/devlog/?cb=$cb" ; } \
-                 | grep -o 'href="[^"]*"' | sort | sha256sum | cut -c1-16 )
+                 | grep -oiE 'href="[^"]+\.(png|jpe?g|webp|gif|bmp)"' | sort | sha256sum | cut -c1-16 )
           echo "key=$key" >> "$GITHUB_OUTPUT"
           echo "media digest: $key"
 
