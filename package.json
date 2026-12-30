@@ -23,16 +23,16 @@
 	"dependencies": {
 		"@astrojs/check": "^0.9.12",
 		"@astrojs/rss": "^4.0.20",
-		"@astrojs/sitemap": "^3.7.7",
+		"@astrojs/sitemap": "^3.7.8",
 		"@tailwindcss/vite": "^4.3.5",
-		"astro": "^7.4.14",
+		"astro": "^7.5.2",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^5.9.3"
 	},
 	"devDependencies": {
-		"@astrojs/markdown-satteri": "^0.4.10",
+		"@astrojs/markdown-satteri": "^0.5.0",
 		"pagefind": "^1.6.0",
-		"prettier": "^3.10.1",
+		"prettier": "^3.10.3",
 		"prettier-plugin-astro": "^1.1.2",
 		"sharp": "^0.35.6"
 	}
